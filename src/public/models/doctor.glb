@@ -1,0 +1,48 @@
+"use client";
+
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls, useGLTF, useAnimations } from "@react-three/drei";
+import { Suspense } from "react";
+
+function DoctorModel() {
+  const { scene, animations } = useGLTF("/models/doctor.glb");
+  const { actions } = useAnimations(animations, scene);
+
+  // Play idle or waving animation automatically
+  if (actions && actions["Idle"]) {
+    actions["Idle"].play();
+  } else if (actions && actions["Wave"]) {
+    actions["Wave"].play();
+  }
+
+  return (
+    <primitive
+      object={scene}
+      scale={2.4}
+      position={[0, -1.2, 0]}
+      rotation={[0, Math.PI * 1.8, 0]}
+    />
+  );
+}
+
+export default function Doctor3D() {
+  return (
+    <div className="w-full h-[380px] md:h-[480px] rounded-xl bg-gradient-to-br from-blue-100/40 to-blue-200/40 backdrop-blur-md">
+      <Canvas camera={{ position: [0, 1.5, 4], fov: 40 }}>
+        <Suspense fallback={null}>
+          <ambientLight intensity={1} />
+          <directionalLight position={[5, 5, 5]} intensity={1.2} />
+
+          <DoctorModel />
+
+          <OrbitControls
+            enableZoom={false}
+            enablePan={false}
+            autoRotate
+            autoRotateSpeed={1.8}
+          />
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+}
